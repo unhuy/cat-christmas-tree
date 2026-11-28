@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <title>Merry Christmas</title>
-<style>
- @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Great+Vibes&display=swap');
+/* 引入国内极速加载的中文字体 霞鹜文楷 */
+  @import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css');
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     width: 100%; height: 100%;
@@ -15,14 +16,12 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    font-family:'Ma Shan Zheng', 'Great Vibes', cursive;
+    /* 依次寻找：霞鹜文楷 -> 苹果英文手写 -> 默认连笔 */
+    font-family: 'LXGW WenKai', "Snell Roundhand", "Apple Chancery", cursive;
     color: #fff;
     cursor: grab;
     user-select: none;
-  }
-  body.dragging { cursor: grabbing; }
-  canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-  #snow { pointer-events: none; }
+ }
 
   .caption {
     position: absolute;
