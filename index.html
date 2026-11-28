@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#000000">
 <title>Merry Christmas</title>
 <style>
-  /* 引入国内极速加载的中文字体 霞鹜文楷 */
   @import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css');
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -17,7 +16,6 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    /* 依次寻找：霞鹜文楷 -> 苹果英文手写 -> 默认连笔 */
     font-family: 'LXGW WenKai', "Snell Roundhand", "Apple Chancery", cursive;
     color: #fff;
     cursor: grab;
@@ -41,14 +39,14 @@
     font-weight: normal;
     letter-spacing: 0.02em;
     line-height: 1.2;
-    color: #ffffff; /* 纯白主标题，无阴影 */
+    color: #ffffff;
     white-space: nowrap;
   }
   .caption p {
     margin-top: 6px;
     font-size: clamp(17px, 2.2vw, 34px);
     font-weight: normal;
-    color: #ffb6c1; /* 淡粉色副标题，无阴影 */
+    color: #ffb6c1;
   }
   @keyframes fadeIn { to { opacity: 1; } }
 
@@ -61,7 +59,7 @@
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
     font-size: 12px;
     letter-spacing: .06em;
-    color: rgba(255, 255, 255, .5); /* 底部提示文字，无阴影 */
+    color: rgba(255, 255, 255, .5);
     opacity: 0;
     animation: fadeIn 1.6s ease-out 2.6s forwards;
   }
@@ -127,54 +125,39 @@
   (function genTree() {
     var loops = 9;
     var spiralN = Math.floor(CFG.TREE_POINTS * 0.7);
-
     for (var i = 0; i < spiralN; i++) {
       var u = Math.random();
       var h = Math.pow(u, 1.6);
       var y = CFG.TREE_HEIGHT * h + 0.2;
-
       var baseR = Math.pow(1 - h, 1.1) * 3.2;
       var wave = Math.max(0, Math.sin((h * 5.8 + 0.15) * TAU));
       baseR *= 1 + 0.65 * wave;
-
       var t = u * loops * TAU;
       var angle = t + rand(-0.22, 0.22);
       var r = baseR * rand(0.85, 1.08);
-
       var x = Math.cos(angle) * r;
       var z = Math.sin(angle) * r;
-
       var midBoost = Math.max(0.15, 1 - Math.abs(h - 0.55) * 1.5);
       var cg = 150 + 70 * midBoost;
       var cb = 185 + 55 * midBoost;
-
       var cgv = Math.min(255, cg + randInt(-12, 18));
       var cbv = Math.min(255, cb + randInt(-12, 28));
-
       if (Math.random() < 0.08) {
         cgv = 235 - randInt(0, 20);
         cbv = Math.min(255, 240 + randInt(0, 15));
       }
       push(x, y, z, 255, cgv, cbv);
     }
-
     var fillN = CFG.TREE_POINTS - spiralN;
     for (var j = 0; j < fillN; j++) {
       var fh = Math.pow(Math.random(), 1.9);
       var fy = CFG.TREE_HEIGHT * fh + 0.2 + rand(-0.08, 0.08);
-
       var fBase = Math.pow(1 - fh, 1.1) * 4.3;
       var fWave = Math.max(0, Math.sin((fh * 5.8 + 0.15) * TAU));
       fBase *= 1 + 0.65 * fWave;
-
       var fr = fBase * Math.sqrt(Math.random());
       var fa = Math.random() * TAU;
-
-      push(
-        Math.cos(fa) * fr + rand(-0.08, 0.08), fy,
-        Math.sin(fa) * fr + rand(-0.08, 0.08),
-        255, randInt(175, 215), randInt(200, 240)
-      );
+      push(Math.cos(fa) * fr + rand(-0.08, 0.08), fy, Math.sin(fa) * fr + rand(-0.08, 0.08), 255, randInt(175, 215), randInt(200, 240));
     }
   })();
 
@@ -210,7 +193,6 @@
         var wz = rand(-0.18, 0.18);
         var dist = Math.sqrt(x * x + y * y);
         var factor = Math.max(0.35, 1.15 - 0.5 * dist);
-        
         var g = Math.max(150, Math.min(255, Math.floor(180 * factor + 60)));
         var b = Math.max(170, Math.min(255, Math.floor(210 * factor + 50)));
         push(wx, wy, wz, 255, g, b);
@@ -221,59 +203,33 @@
 
   var glCanvas = document.getElementById("gl");
   var snowCanvas = document.getElementById("snow");
-  var gl = glCanvas.getContext("webgl", {
-    alpha: false, antialias: false, depth: false, premultipliedAlpha: false
-  }) || glCanvas.getContext("experimental-webgl", { alpha: false });
+  var gl = glCanvas.getContext("webgl", { alpha: false, antialias: false, depth: false, premultipliedAlpha: false }) || glCanvas.getContext("experimental-webgl", { alpha: false });
 
   if (!gl) {
-    document.body.innerHTML = '<div style="color:#fff;font-family:sans-serif;padding:40px">' +
-      "当前浏览器不支持 WebGL，无法显示 3D 圣诞树。请用较新的 Chrome / Safari / Edge 打开。</div>";
+    document.body.innerHTML = '<div style="color:#fff;font-family:sans-serif;padding:40px">当前浏览器不支持 WebGL。</div>';
     return;
   }
 
   var VERT = [
-    "attribute vec3 aPos;",
-    "attribute vec3 aColor;",
-    "uniform float uAngle, uCosP, uSinP, uCamDist, uCamHeight, uFocal, uDpr, uSizeScale;",
-    "uniform vec2 uRes;",
-    "varying vec3 vColor;",
-    "void main() {",
-    "  float ca = cos(uAngle), sa = sin(uAngle);",
-    "  float xz = aPos.x * ca - aPos.z * sa;",
-    "  float zz = aPos.x * sa + aPos.z * ca;",
-    "  float yp = aPos.y * uCosP - zz * uSinP;",
-    "  float zp = aPos.y * uSinP + zz * uCosP + uCamDist;",
-    "  yp -= uCamHeight;",
+    "attribute vec3 aPos;", "attribute vec3 aColor;", "uniform float uAngle, uCosP, uSinP, uCamDist, uCamHeight, uFocal, uDpr, uSizeScale;", "uniform vec2 uRes;", "varying vec3 vColor;", "void main() {",
+    "  float ca = cos(uAngle), sa = sin(uAngle);", "  float xz = aPos.x * ca - aPos.z * sa;", "  float zz = aPos.x * sa + aPos.z * ca;",
+    "  float yp = aPos.y * uCosP - zz * uSinP;", "  float zp = aPos.y * uSinP + zz * uCosP + uCamDist;", "  yp -= uCamHeight;",
     "  if (zp <= 0.15) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }",
-    "  float f = uFocal / zp;",
-    "  float sx = uRes.x * 0.5 + xz * f;",
-    "  float sy = uRes.y * 0.5 - yp * f;",
+    "  float f = uFocal / zp;", "  float sx = uRes.x * 0.5 + xz * f;", "  float sy = uRes.y * 0.5 - yp * f;",
     "  gl_Position = vec4(sx / uRes.x * 2.0 - 1.0, 1.0 - sy / uRes.y * 2.0, 0.0, 1.0);",
-    "  gl_PointSize = max(1.0, (3.6 - zp * 0.13) * 2.0 * uSizeScale) * uDpr;",
-    "  vColor = aColor;",
-    "}"
+    "  gl_PointSize = max(1.0, (3.6 - zp * 0.13) * 2.0 * uSizeScale) * uDpr;", "  vColor = aColor;", "}"
   ].join("\n");
 
   var FRAG = [
-    "precision mediump float;",
-    "varying vec3 vColor;",
-    "uniform float uIntensity;",
-    "void main() {",
-    "  vec2 p = gl_PointCoord - 0.5;",
-    "  float d = length(p) * 2.0;",
-    "  if (d > 1.0) discard;",
-    "  float a = pow(max(0.0, 1.0 - d), 0.45);",
-    "  gl_FragColor = vec4(vColor, a * uIntensity);",
-    "}"
+    "precision mediump float;", "varying vec3 vColor;", "uniform float uIntensity;", "void main() {",
+    "  vec2 p = gl_PointCoord - 0.5;", "  float d = length(p) * 2.0;", "  if (d > 1.0) discard;",
+    "  float a = pow(max(0.0, 1.0 - d), 0.45);", "  gl_FragColor = vec4(vColor, a * uIntensity);", "}"
   ].join("\n");
 
   function compile(type, src) {
     var s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(s));
-    }
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
   }
 
@@ -281,49 +237,22 @@
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
   gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    throw new Error(gl.getProgramInfoLog(prog));
-  }
   gl.useProgram(prog);
 
-  var bufPos = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, bufPos);
-  gl.bufferData(gl.ARRAY_BUFFER, POS, gl.STATIC_DRAW);
-  var locPos = gl.getAttribLocation(prog, "aPos");
-  gl.enableVertexAttribArray(locPos);
-  gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 0, 0);
+  var bufPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferData(gl.ARRAY_BUFFER, POS, gl.STATIC_DRAW);
+  var locPos = gl.getAttribLocation(prog, "aPos"); gl.enableVertexAttribArray(locPos); gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 0, 0);
 
-  var bufCol = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, bufCol);
-  gl.bufferData(gl.ARRAY_BUFFER, COL, gl.STATIC_DRAW);
-  var locCol = gl.getAttribLocation(prog, "aColor");
-  gl.enableVertexAttribArray(locCol);
-  gl.vertexAttribPointer(locCol, 3, gl.FLOAT, false, 0, 0);
+  var bufCol = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufCol); gl.bufferData(gl.ARRAY_BUFFER, COL, gl.STATIC_DRAW);
+  var locCol = gl.getAttribLocation(prog, "aColor"); gl.enableVertexAttribArray(locCol); gl.vertexAttribPointer(locCol, 3, gl.FLOAT, false, 0, 0);
 
   var U = {
-    angle:     gl.getUniformLocation(prog, "uAngle"),
-    cosP:      gl.getUniformLocation(prog, "uCosP"),
-    sinP:      gl.getUniformLocation(prog, "uSinP"),
-    camDist:   gl.getUniformLocation(prog, "uCamDist"),
-    camHeight: gl.getUniformLocation(prog, "uCamHeight"),
-    focal:     gl.getUniformLocation(prog, "uFocal"),
-    dpr:       gl.getUniformLocation(prog, "uDpr"),
-    res:       gl.getUniformLocation(prog, "uRes"),
-    intensity: gl.getUniformLocation(prog, "uIntensity"),
-    sizeScale: gl.getUniformLocation(prog, "uSizeScale")
+    angle: gl.getUniformLocation(prog, "uAngle"), cosP: gl.getUniformLocation(prog, "uCosP"), sinP: gl.getUniformLocation(prog, "uSinP"),
+    camDist: gl.getUniformLocation(prog, "uCamDist"), camHeight: gl.getUniformLocation(prog, "uCamHeight"), focal: gl.getUniformLocation(prog, "uFocal"),
+    dpr: gl.getUniformLocation(prog, "uDpr"), res: gl.getUniformLocation(prog, "uRes"), intensity: gl.getUniformLocation(prog, "uIntensity"), sizeScale: gl.getUniformLocation(prog, "uSizeScale")
   };
 
-  gl.disable(gl.DEPTH_TEST);
-  gl.disable(gl.CULL_FACE);
-  gl.clearColor(0, 0, 0, 1);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-  gl.uniform1f(U.cosP, Math.cos(CFG.PITCH));
-  gl.uniform1f(U.sinP, Math.sin(CFG.PITCH));
-  gl.uniform1f(U.camDist, CFG.CAM_DIST);
-  gl.uniform1f(U.camHeight, CFG.CAM_HEIGHT);
-  gl.uniform1f(U.intensity, CFG.INTENSITY);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.clearColor(0, 0, 0, 1); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform1f(U.cosP, Math.cos(CFG.PITCH)); gl.uniform1f(U.sinP, Math.sin(CFG.PITCH)); gl.uniform1f(U.camDist, CFG.CAM_DIST); gl.uniform1f(U.camHeight, CFG.CAM_HEIGHT); gl.uniform1f(U.intensity, CFG.INTENSITY);
 
   var sctx = snowCanvas.getContext("2d");
   var W = 1, H = 1, DPR = 1;
@@ -332,60 +261,30 @@
     W = window.innerWidth || document.documentElement.clientWidth;
     H = window.innerHeight || document.documentElement.clientHeight;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-
-    glCanvas.width = Math.round(W * DPR);
-    glCanvas.height = Math.round(H * DPR);
-    snowCanvas.width = Math.round(W * DPR);
-    snowCanvas.height = Math.round(H * DPR);
-
+    glCanvas.width = Math.round(W * DPR); glCanvas.height = Math.round(H * DPR); snowCanvas.width = Math.round(W * DPR); snowCanvas.height = Math.round(H * DPR);
     gl.viewport(0, 0, glCanvas.width, glCanvas.height);
-    var focal = Math.min(H * 0.63, W * 0.66);
-    var sizeScale = focal / (0.63 * 900);
-    gl.uniform2f(U.res, W, H);
-    gl.uniform1f(U.dpr, DPR);
-    gl.uniform1f(U.focal, focal);
-    gl.uniform1f(U.sizeScale, Math.max(0.55, sizeScale));
-
+    var focal = Math.min(H * 0.63, W * 0.66); var sizeScale = focal / (0.63 * 900);
+    gl.uniform2f(U.res, W, H); gl.uniform1f(U.dpr, DPR); gl.uniform1f(U.focal, focal); gl.uniform1f(U.sizeScale, Math.max(0.55, sizeScale));
     sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-    for (var i = 0; i < flakes.length; i++) {
-      flakes[i].r = flakes[i].baseR * Math.max(0.5, sizeScale);
-    }
+    for (var i = 0; i < flakes.length; i++) { flakes[i].r = flakes[i].baseR * Math.max(0.5, sizeScale); }
   }
 
   var flakes = [];
   function newFlake() {
     var baseR = rand(10, 16);
-    return {
-      x: rand(0, W), y: rand(-80, -10),
-      baseR: baseR, r: baseR,
-      v: rand(30, 45),
-      life: 1, maxLife: 1
-    };
+    return { x: rand(0, W), y: rand(-80, -10), baseR: baseR, r: baseR, v: rand(30, 45), life: 1, maxLife: 1 };
   }
   function resetFlake(f) {
-    f.x = rand(0, W);
-    f.y = rand(-80, -10);
-    f.baseR = rand(10, 16);
-    f.r = f.baseR;
-    f.v = rand(30, 45);
-    f.life = f.maxLife = (H + 80 - f.y) / f.v;
+    f.x = rand(0, W); f.y = rand(-80, -10); f.baseR = rand(10, 16); f.r = f.baseR; f.v = rand(30, 45); f.life = f.maxLife = (H + 80 - f.y) / f.v;
   }
 
-  W = window.innerWidth || 1200;
-  H = window.innerHeight || 800;
-  for (var s = 0; s < CFG.SNOW_FLAKES; s++) {
-    var f = newFlake();
-    f.life = f.maxLife = (H + 80 - f.y) / f.v;
-    flakes.push(f);
-  }
+  W = window.innerWidth || 1200; H = window.innerHeight || 800;
+  for (var s = 0; s < CFG.SNOW_FLAKES; s++) { var f = newFlake(); f.life = f.maxLife = (H + 80 - f.y) / f.v; flakes.push(f); }
 
   function updateSnow(dt) {
     for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      var sp = f.v * (H / 900);
-      f.y += sp * dt;
-      f.life -= dt;
+      var f = flakes[i]; var sp = f.v * (H / 900);
+      f.y += sp * dt; f.life -= dt;
       if (f.life <= 0 || f.y > H + 50) resetFlake(f);
     }
   }
@@ -393,86 +292,43 @@
   function drawSnow() {
     sctx.clearRect(0, 0, W, H);
     for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      if (f.maxLife <= 0) continue;
-      var phase = f.life / f.maxLife;
-      var alpha = phase > 0.3 ? 1 : Math.max(0, phase / 0.3);
+      var f = flakes[i]; if (f.maxLife <= 0) continue;
+      var phase = f.life / f.maxLife; var alpha = phase > 0.3 ? 1 : Math.max(0, phase / 0.3);
       if (alpha <= 0.01) continue;
-
       var r = f.r;
-      var layers = [
-        [r * 1.3, alpha / 20],
-        [r * 1.0, alpha / 12],
-        [r * 0.75, alpha / 6],
-        [r * 0.55, alpha / 3],
-        [r * 0.45, alpha]
-      ];
+      var layers = [[r * 1.3, alpha / 20], [r * 1.0, alpha / 12], [r * 0.75, alpha / 6], [r * 0.55, alpha / 3], [r * 0.45, alpha]];
       for (var k = 0; k < layers.length; k++) {
-        var rad = layers[k][0];
-        var a = layers[k][1];
+        var rad = layers[k][0]; var a = layers[k][1];
         if (a <= 0 || rad <= 0.4) continue;
-        sctx.beginPath();
-        sctx.fillStyle = "rgba(255,220,240," + Math.min(1, a).toFixed(3) + ")";
-        sctx.arc(f.x, f.y, rad, 0, TAU);
-        sctx.fill();
+        sctx.beginPath(); sctx.fillStyle = "rgba(255,220,240," + Math.min(1, a).toFixed(3) + ")"; sctx.arc(f.x, f.y, rad, 0, TAU); sctx.fill();
       }
     }
   }
 
-  var angle = 0;
-  var dragging = false, lastX = 0, dragVelocity = 0;
-
-  function pointerDown(e) {
-    dragging = true;
-    lastX = (e.touches ? e.touches[0].clientX : e.clientX);
-    dragVelocity = 0;
-    document.body.classList.add("dragging");
-  }
+  var angle = 0; var dragging = false, lastX = 0, dragVelocity = 0;
+  function pointerDown(e) { dragging = true; lastX = (e.touches ? e.touches[0].clientX : e.clientX); dragVelocity = 0; document.body.classList.add("dragging"); }
   function pointerMove(e) {
     if (!dragging) return;
-    var x = (e.touches ? e.touches[0].clientX : e.clientX);
-    var dx = x - lastX;
-    lastX = x;
-    angle -= dx * 0.008;
-    dragVelocity = -dx * 0.008;
+    var x = (e.touches ? e.touches[0].clientX : e.clientX); var dx = x - lastX; lastX = x; angle -= dx * 0.008; dragVelocity = -dx * 0.008;
     if (e.cancelable) e.preventDefault();
   }
-  function pointerUp() {
-    dragging = false;
-    document.body.classList.remove("dragging");
-  }
+  function pointerUp() { dragging = false; document.body.classList.remove("dragging"); }
 
-  glCanvas.addEventListener("mousedown", pointerDown);
-  window.addEventListener("mousemove", pointerMove);
-  window.addEventListener("mouseup", pointerUp);
-  glCanvas.addEventListener("touchstart", pointerDown, { passive: true });
-  glCanvas.addEventListener("touchmove", pointerMove, { passive: false });
-  window.addEventListener("touchend", pointerUp);
-  window.addEventListener("touchcancel", pointerUp);
+  glCanvas.addEventListener("mousedown", pointerDown); window.addEventListener("mousemove", pointerMove); window.addEventListener("mouseup", pointerUp);
+  glCanvas.addEventListener("touchstart", pointerDown, { passive: true }); glCanvas.addEventListener("touchmove", pointerMove, { passive: false }); window.addEventListener("touchend", pointerUp); window.addEventListener("touchcancel", pointerUp);
 
   var lastTime = performance.now();
 
   function frame(now) {
     var dt = (now - lastTime) / 1000;
-    if (!isFinite(dt) || dt <= 0) dt = 1 / 60;
-    if (dt > 0.05) dt = 0.05;
+    if (!isFinite(dt) || dt <= 0) dt = 1 / 60; if (dt > 0.05) dt = 0.05;
     lastTime = now;
-
     if (!dragging) {
       angle += CFG.SPIN_PER_FRAME * 60 * dt;
-      if (Math.abs(dragVelocity) > 0.0001) {
-        angle += dragVelocity;
-        dragVelocity *= 0.94;
-      }
+      if (Math.abs(dragVelocity) > 0.0001) { angle += dragVelocity; dragVelocity *= 0.94; }
     }
-
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(U.angle, angle);
-    gl.drawArrays(gl.POINTS, 0, count);
-
-    updateSnow(dt);
-    drawSnow();
-
+    gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(U.angle, angle); gl.drawArrays(gl.POINTS, 0, count);
+    updateSnow(dt); drawSnow();
     requestAnimationFrame(frame);
   }
 
@@ -480,12 +336,9 @@
   document.getElementById("subtitle").textContent = CFG.SUBTITLE;
 
   window.addEventListener("resize", resize);
-  window.addEventListener("orientationchange", function () {
-    setTimeout(resize, 180);
-  });
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 180); });
 
-  resize();
-  requestAnimationFrame(frame);
+  resize(); requestAnimationFrame(frame);
 })();
 </script>
 </body>
